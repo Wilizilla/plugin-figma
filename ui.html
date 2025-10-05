@@ -1,0 +1,38 @@
+<!-- ui.html -->
+<html>
+<head>
+    <style>
+        body { font-family: 'Inter', sans-serif; padding: 16px; }
+        .result { margin: 10px 0; padding: 10px; background: #f1f1f1; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <h2>Contador de Elementos</h2>
+    <p>Selecione um frame e clique em "Contar".</p>
+    <button id="countButton">Contar Elementos</button>
+    
+    <!-- Placeholder para exibir os resultados -->
+    <div id="results"></div>
+
+    <script>
+        document.getElementById('countButton').onclick = () => {
+            // Envia uma mensagem para o código principal (code.ts) solicitando a contagem
+            parent.postMessage({ pluginMessage: { type: 'count-elements' } }, '*');
+        };
+
+        // Escuta mensagens enviadas de volta do código principal (code.ts)
+        onmessage = (event) => {
+            if (event.data.pluginMessage.type === 'results') {
+                const results = event.data.pluginMessage;
+                const resultsDiv = document.getElementById('results');
+                
+                // Atualiza a UI com os resultados recebidos
+                resultsDiv.innerHTML = `
+                    <div class="result">Elementos totais (aninhados): <strong>${results.nestedCount}</strong></div>
+                    <div class="result">Filhos diretos: <strong>${results.directChildrenCount}</strong></div>
+                `;
+            }
+        };
+    </script>
+</body>
+</html>
